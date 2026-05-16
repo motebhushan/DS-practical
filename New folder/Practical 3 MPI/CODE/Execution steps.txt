@@ -1,0 +1,76 @@
+Required File
+SumMPI.c
+Recommended Environment
+
+Use:
+
+Ubuntu
+WSL Ubuntu (Recommended for Windows users)
+One-Time MPI Installation
+Step 1: Install WSL Ubuntu (Windows Only)
+
+Open PowerShell as Administrator:
+
+wsl --install
+
+Restart PC after installation.
+
+Ubuntu terminal will open automatically.
+
+Step 2: Install MPI
+
+Inside Ubuntu terminal:
+
+sudo apt update
+sudo apt install mpich
+
+This installs:
+
+mpi.h
+mpicc
+mpirun
+
+automatically.
+
+Execution Steps
+Step 1: Go to Folder
+
+Example:
+
+cd /mnt/d/oral/DS/Practical\ 3\ MPI/CODE
+Step 2: Compile Program
+mpicc SumMPI.c -o sum
+Step 3: Run Program
+mpirun -np 4 ./sum
+Expected Output
+===== MASTER PROCESS =====
+Sending elements to Processor 1
+Sending elements to Processor 2
+Sending elements to Processor 3
+
+Processor 0 received: 1 2 3 4 5
+Local Sum at Processor 0 = 15
+
+Processor 1 received: 6 7 8 9 10
+Local Sum at Processor 1 = 40
+
+Processor 2 received: 11 12 13 14 15
+Local Sum at Processor 2 = 65
+
+Processor 3 received: 16 17 18 19 20
+Local Sum at Processor 3 = 90
+
+===== FINAL RESULT =====
+Final Sum = 210
+Important Commands Summary
+Purpose	Command
+Install MPI	sudo apt install mpich
+Compile	mpicc SumMPI.c -o sum
+Run	mpirun -np 4 ./sum
+Explanation of -np 4
+mpirun -np 4 ./sum
+
+means:
+
+-np → number of processors
+4 → create 4 MPI processes

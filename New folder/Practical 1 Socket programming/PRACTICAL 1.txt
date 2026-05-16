@@ -1,0 +1,230 @@
+PRACTICAL 1
+
+Socket
+Socket is communication endpoint between client and server.
+Think:
+Client <==== socket connection ====> Server
+Java creates sockets using:
+Socket
+ServerSocket
+
+
+ServerSocket
+Used only by server.
+Purpose:
+wait for client connections
+Example:
+ServerSocket serverSocket = new ServerSocket(5000);
+Meaning:
+server starts on port 5000
+
+
+Socket
+-> Used for actual communication.
+Client creates:
+Socket socket = new Socket("127.0.0.1",5000);
+Meaning:
+connect me to server running on port 5000
+
+
+Port Number
+Port identifies application/service.
+Example:
+5000 → your socket server
+80 → HTTP
+443 → HTTPS
+
+
+TCP Protocol
+Your code uses TCP.
+TCP provides:
+Connection-Oriented: Establishes a session between the sender and receiver before transferring data.
+Reliability: Uses acknowledgments and sequence numbers to ensure packets are received in the exact order they were sent.
+Error Correction: Automatically retransmits lost or corrupted data packets. 
+
+
+Client-Server Architecture
+Client : Requests service/data.
+Server : Waits and responds.
+Here:
+Client sends message
+Server receives message
+localhost / 127.0.0.1
+Means:
+same computer
+If server on another machine:
+new Socket("192.168.1.5",5000);
+
+
+Stream
+Streams transfer data.
+Input Stream : Receives data.
+Output Stream : Sends data.
+
+BufferedReader
+Used to read incoming data efficiently.
+Example:
+BufferedReader in
+
+PrintWriter
+Used to send text data.
+Example:
+PrintWriter out
+
+
+
+Code Flow -----------------------------------
+
+Server Flow
+Step 1
+Create server socket.
+ServerSocket serverSocket = new ServerSocket(5000);
+Server starts listening.
+
+Step 2
+Wait for client.
+serverSocket.accept();
+Program pauses here until client connects.
+
+Step 3
+Client connects
+Server gets socket object for communication.
+Socket socket
+
+Step 4
+Server reads message.
+in.readLine();
+
+Step 5
+Print client message.
+
+Step 6
+Close connections.
+
+
+Execution Steps
+Compile
+javac Server.java
+javac Client.java
+
+
+QUESTIONS ------------------------------------
+
+1.
+accept()
+blocks execution until client connects.
+VERY IMPORTANT.
+
+2.
+Server must start before client.
+Otherwise:
+Connection refused
+
+3.
+This is:
+connection-oriented communication
+because TCP used.
+
+4.
+One socket connection:
+one client-server communication
+
+5.
+Current code handles:
+only one client
+not multiple clients.
+
+10 Theory Questions
+1. What is socket programming?
+Socket programming allows communication between systems over network using sockets.
+
+2. What is socket?
+Socket is communication endpoint between two systems.
+
+3. What is ServerSocket?
+ServerSocket waits for client connection requests.
+
+4. Difference between Socket and ServerSocket?
+Socket	ServerSocket
+Used for communication	Used for listening
+Used by client/server	Mainly server side
+
+5. What is TCP?
+TCP is reliable connection-oriented communication protocol.
+
+6. What is port number?
+Port identifies application/service running on system.
+
+7. What is localhost?
+Represents same computer.
+
+8. What is client-server architecture?
+Client requests service, server provides service.
+
+9. What is stream in Java?
+Stream is flow of data between applications.
+
+10. Why TCP preferred?
+Because it provides reliable communication.
+
+10 Practical Viva Questions
+1. Why server starts first?
+Because client needs active server to connect.
+
+2. What does accept() do?
+Waits for client connection.
+
+3. What happens if server not running?
+Client gets connection refused error.
+
+4. Why port 5000 used?
+To identify socket application.
+
+5. Can two servers use same port?
+No.
+
+6. Why socket.close() used?
+To release resources.
+
+7. What protocol used here?
+TCP.
+
+8. Which class sends data?
+PrintWriter.
+
+9. Which class receives data?
+BufferedReader.
+
+10. Is this multi-threaded?
+No.
+
+10 Code Questions
+1. Why new ServerSocket(5000)?
+Creates server on port 5000.
+
+2. Why accept() returns Socket?
+Because actual communication happens through Socket object.
+
+3. Why InputStreamReader used?
+Converts byte stream into character stream.
+
+4. Why BufferedReader used?
+Efficient reading of text data.
+
+5. Why PrintWriter used?
+To send text data.
+
+6. Why true passed in PrintWriter?
+Enables automatic flushing.
+
+7. Why readLine() used?
+Reads complete line sent by client.
+
+8. Why 127.0.0.1 used?
+Represents localhost.
+
+9. Which line establishes client connection?
+new Socket("127.0.0.1",5000);
+
+10. Which line waits for client?
+serverSocket.accept();

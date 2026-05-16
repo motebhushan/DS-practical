@@ -1,0 +1,90 @@
+Program Flow
+STEP 1 — Create Ring
+System.out.print("Enter the number of nodes");
+Suppose user enters:
+5
+Ring becomes:
+0 1 2 3 4 0
+Meaning:
+0 → 1 → 2 → 3 → 4 → 0
+Circular structure.
+
+
+STEP 2 — Initial Token Position
+int token = 0;
+Initially token is at:
+Node 0
+Only node having token can send data.
+
+
+STEP 3 — Input Sender & Receiver
+Example:
+Sender = 2
+Receiver = 4
+Data = 100
+
+
+STEP 4 — Token Passing
+This loop:
+for (i = token; i != sender; i = (i + 1) % n)
+moves token through ring.
+Example
+Initial token at:
+0
+Sender:
+2
+Token path:
+0 -> 1 -> 2
+Now sender gets token.
+Why (i + 1) % n ?
+This creates circular movement.
+Example:
+4 + 1 = 5
+5 % 5 = 0
+So:
+4 → 0
+Ring loops back.
+
+
+STEP 5 — Data Passing
+This loop:
+for (i = sender; i != receiver; i = (i + 1) % n)
+forwards data around ring.
+Example
+Sender:
+2
+Receiver:
+4
+Path:
+2 -> 3 -> 4
+
+
+STEP 6 — Receiver Gets Data
+Receiver: 4, Received the data: 100
+
+
+STEP 7 — Update Token
+token = sender;
+Now token stays with sender.
+Next communication starts from there.
+Important Concept in Your Code
+This line is VERY important:
+(i + 1) % n
+It implements:
+circular ring movement
+looping back to node 0
+Without modulo %, ring topology won't work properly.
+Example Execution
+Input:
+Nodes = 5
+Sender = 2
+Receiver = 4
+Data = 100
+Output:
+Ring Formed is as below:
+0 1 2 3 4 0
+Token Passing:
+0 -> 1 -> 2
+Data Passing:
+2 -> 3 -> 4
+Receiver: 4, Received the data: 100

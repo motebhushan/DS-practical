@@ -1,0 +1,171 @@
+First Understand the Setup
+int num[20];
+
+Array contains:
+
+1 2 3 4 5 6 7 8 9 10
+11 12 13 14 15 16 17 18 19 20
+Number of Processors
+size = 4
+
+So there are:
+
+Rank	Processor
+0	Master
+1	Worker
+2	Worker
+3	Worker
+Important MPI Functions
+1. MPI_Init()
+MPI_Init(&argc, &argv);
+
+Starts MPI environment.
+
+Without this MPI cannot work.
+
+2. MPI_Comm_rank()
+MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+
+Gives current processor ID.
+
+Example:
+
+processor 0 → rank = 0
+processor 1 → rank = 1
+3. MPI_Comm_size()
+MPI_Comm_size(MPI_COMM_WORLD, &size);
+
+Returns total number of processors.
+
+Here:
+
+size = 4
+Array Distribution
+
+Each processor gets:
+
+20/4=5
+
+elements.
+
+MASTER PROCESSOR (rank 0)
+
+This part:
+
+if(rank == 0)
+
+means:
+
+Only processor 0 executes this block.
+
+STEP 1 — Send Data to Other Processors
+for (int i = 1; i < 4; i++)
+    MPI_Send(&num[i * 5], 5, MPI_INT, i, 1, MPI_COMM_WORLD);
+What Happens Here?
+i = 1
+&num[5]
+
+Sends:
+
+6 7 8 9 10
+
+to processor 1.
+
+i = 2
+&num[10]
+
+Sends:
+
+11 12 13 14 15
+
+to processor 2.
+
+i = 3
+&num[15]
+
+Sends:
+
+16 17 18 19 20
+
+to processor 3.
+
+STEP 2 — Master Calculates Its Own Local Sum
+for (int i = 0; i < 5; i++)
+    local_sum += num[i];
+
+Master processes:
+
+1 2 3 4 5
+
+Local sum:
+
+1+2+3+4+5=15
+WORKER PROCESSORS
+
+Else block:
+
+else
+
+means:
+
+rank 1
+rank 2
+rank 3
+
+execute this part.
+
+STEP 3 — Receive Data
+MPI_Recv(k, 5, MPI_INT, 0, 1, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+
+Workers receive 5 integers from master.
+
+STEP 4 — Calculate Local Sum
+
+Processor 1:
+
+6+7+8+9+10 = 40
+
+Processor 2:
+
+11+12+13+14+15 = 65
+
+Processor 3:
+
+16+17+18+19+20 = 90
+STEP 5 — Send Local Sum Back
+MPI_Send(&local_sum, 1, MPI_INT, 0, 1, MPI_COMM_WORLD);
+
+Each worker sends:
+
+only one integer
+its local sum
+back to processor 0
+STEP 6 — Master Receives Local Sums
+MPI_Recv(&s[i], 1, MPI_INT, i, 1, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+
+Master receives:
+
+40 from rank 1
+65 from rank 2
+90 from rank 3
+STEP 7 — Final Sum
+sum = 15 + 40 + 65 + 90
+
+Final:
+
+210
+Full Execution Visualization
+Processor 0 -> 1 2 3 4 5       -> local sum = 15
+Processor 1 -> 6 7 8 9 10      -> local sum = 40
+Processor 2 -> 11 12 13 14 15  -> local sum = 65
+Processor 3 -> 16 17 18 19 20  -> local sum = 90
+
+Final Sum = 210
+Core MPI Concepts Used
+Function	Purpose
+MPI_Init	Start MPI
+MPI_Comm_rank	Get processor ID
+MPI_Comm_size	Get total processors
+MPI_Send	Send data
+MPI_Recv	Receive data
+MPI_Finalize	End MPI

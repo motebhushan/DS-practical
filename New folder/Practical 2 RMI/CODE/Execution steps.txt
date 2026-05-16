@@ -1,0 +1,27 @@
+Required Files
+	Client.java
+	Server.java
+	ServerImpl.java
+	ServerIntf.java
+
+
+Execution Steps :
+
+1. Compile All Files
+	javac *.java
+
+
+2. Run Server
+	java Server
+
+
+3. Open Another CMD and Run Client
+	java Client
+
+
+Important Note
+Your updated Server.java already contains:
+LocateRegistry.createRegistry(1099);
+
+So NO need to run:
+rmiregistry

@@ -1,0 +1,11 @@
+Required File
+Berkeley.java
+
+
+1. Execution Steps
+Compile
+javac Berkeley.java
+
+
+2. Run
+java Berkeley

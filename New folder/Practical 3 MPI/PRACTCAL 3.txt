@@ -1,0 +1,227 @@
+PRACTCAL 3
+
+THEORY ---------------------------
+
+MPI (Message Passing Interface)
+MPI is communication model used in parallel/distributed computing.
+Processes communicate by:
+sending and receiving messages
+
+Parallel Processing
+Large task divided among multiple processors.
+Here:
+sum of array divided among 4 processes
+Instead of one process calculating:
+1+2+3+...+20
+work is distributed.
+
+
+Process
+Independent executing unit.
+MPI creates multiple processes.
+Here:
+4 processes
+with ranks:
+0,1,2,3
+
+
+Rank
+Unique ID of process.
+Example:
+rank 0 → master
+rank 1 → worker
+rank 2 → worker
+rank 3 → worker
+
+
+Master Process
+Main controlling process.
+Here: rank 0
+Responsibilities:
+	distribute data
+	collect local sums
+	calculate final sum
+
+
+Worker Process
+Processes performing computation.
+Here:
+rank 1,2,3
+Responsibilities:
+	receive array part
+	calculate local sum
+	send result back
+
+
+Message Passing
+Processes communicate using:
+	MPI_Send()
+	MPI_Recv()
+No shared memory used.
+
+
+Local Sum
+Partial sum calculated by each process.
+Example:
+rank 1 → sum of 6 to 10
+
+Final Sum
+Master combines all local sums.
+
+Communicator
+Group of MPI processes.
+	MPI_COMM_WORLD
+contains all processes.
+
+
+
+CODE FLOW ---------------------------------------
+Code Flow
+Step 1 — MPI Starts
+MPI_Init(&argc, &argv);
+Starts MPI environment.
+Mandatory first MPI function.
+
+Step 2 — Get Rank
+MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+Each process gets unique ID.
+
+Step 3 — Get Total Processes
+MPI_Comm_size(MPI_COMM_WORLD, &size);
+Returns total number of processes.
+Here:
+size = 4
+Step 4 — Initialize Array
+num[i] = i + 1;
+Array becomes:
+1 to 20
+
+Step 5 — Master Distributes Data
+Rank 0 sends:
+5 elements to each process
+Using:
+MPI_Send()
+Example:
+rank1 → 6 to 10
+rank2 → 11 to 15
+rank3 → 16 to 20
+
+Step 6 — Each Process Calculates Local Sum
+Example:
+rank1:
+6+7+8+9+10
+
+Step 7 — Workers Send Local Sum Back
+Using:
+MPI_Send()
+
+Step 8 — Master Receives Local Sums
+Using:
+MPI_Recv()
+
+Step 9 — Final Sum Calculated
+Master adds:
+all local sums
+Final output: 210
+
+
+QUESTIONS ----------------------------
+1. Why MPI preferred over normal sequential programming?
+Because MPI divides work among multiple processes, improving execution speed and CPU utilization.
+
+2. Why MPI called “message passing” model?
+Because processes communicate by explicitly sending and receiving messages instead of sharing memory.
+
+3. Why shared memory not required in MPI?
+Each process has independent memory space, so communication happens through messages only.
+
+4. Why rank 0 usually acts as master process?
+By convention rank 0 coordinates task distribution and collects final results.
+
+5. Why workload divided equally among processes?
+Equal distribution improves load balancing and prevents one process from becoming bottleneck.
+
+6. What happens if number of processes increases?
+Execution becomes faster up to certain limit because work gets divided further.
+
+7. Why MPI suitable for distributed systems?
+Because processes can run on different machines connected over network.
+
+8. Difference between multiprocessing and multithreading?
+Multiprocessing	Multithreading
+Separate memory	Shared memory
+Heavyweight	Lightweight
+More isolation	Easier communication
+
+9. What is significance of communicator in MPI?
+Communicator defines group of processes allowed to communicate with each other.
+
+10. Why MPI_Init() mandatory?
+It initializes MPI execution environment before any MPI operation.
+
+Improved Practical Viva Questions
+1. Why master process sends chunks instead of entire array?
+To distribute computation workload among all processes.
+
+2. Why MPI_Send() and MPI_Recv() both required?
+MPI_Send transmits data while MPI_Recv receives transmitted data.
+Communication requires both ends.
+
+3. Why tag value “1” used in MPI_Send and MPI_Recv?
+Tag identifies message type and helps matching send/receive operations.
+
+4. What happens if sender and receiver tags mismatch?
+Message will not be received correctly and process may wait indefinitely.
+
+5. Why MPI_STATUS_IGNORE used?
+Because program does not need metadata/status information of received message.
+
+6. Why local_sum calculated separately at each process?
+To achieve parallel computation before combining results.
+
+7. What happens if MPI_Finalize() not called?
+MPI environment may not terminate properly and resources may remain allocated.
+
+8. Why master also calculates local sum?
+Master is also one of the participating processes.
+
+9. Why array chunk size is 5?
+Because:
+20 elements / 4 processes = 5
+10. What happens if number of processes becomes 5 instead of 4?
+Current logic fails because distribution logic is hardcoded for 4 processes.
+
+Improved Code Questions
+1. Why argc and argv passed to MPI_Init()?
+MPI may internally use command-line arguments for configuration.
+
+2. Why MPI_Comm_rank() called after MPI_Init()?
+Because ranks are assigned only after MPI environment starts.
+
+3. What does this line mean?
+MPI_Send(&num[i * 5], 5, MPI_INT, i, 1, MPI_COMM_WORLD);
+Meaning:
+send 5 integers starting from specific array position
+to process i
+
+4. Why &num[i * 5] used instead of num[i]?
+Because MPI_Send requires starting memory address of chunk.
+
+5. Why master stores received sums in s[4]?
+To collect local sums from worker processes.
+
+6. Why MPI_Recv() inside loop?
+Because master receives local sums from multiple worker processes.
+
+7. What is role of MPI_INT?
+Specifies datatype of transmitted message.
+
+8. Why MPI_COMM_WORLD passed repeatedly?
+Because all communications happen inside default communicator group.
+
+9. Why worker processes execute else block?
+Because only rank 0 enters master block.
+Other ranks automatically become workers.
+
+10. What is actual parallel part of this program?
+Simultaneous local sum calculation performed independently by different ranks.

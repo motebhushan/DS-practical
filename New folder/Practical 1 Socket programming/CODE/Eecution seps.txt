@@ -1,0 +1,16 @@
+Required Files
+	Server.java
+	Client.java
+
+
+Execution Steps :
+1. Compile Both Files
+	javac *.java
+
+
+2. Run Server First
+	java Server
+
+
+3. Open Another CMD and Run Client
+	java Client

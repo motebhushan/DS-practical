@@ -1,0 +1,185 @@
+Step 1: Install JDK 8
+Open Terminal and run:
+
+
+brew install --cask temurin@8
+It will ask for your Mac password — enter it. This installs Eclipse Temurin JDK 8 (OpenJDK 8).
+
+After install, verify with:
+
+
+/usr/libexec/java_home -V
+You should see a JDK 8 entry (e.g., 1.8.0_492).
+
+Step 2: Install NetBeans IDE
+
+brew install --cask netbeans
+Step 3: Install GlassFish Server
+
+brew install glassfish
+Step 4: Verify all installations
+
+/usr/libexec/java_home -v 1.8       # Should show JDK 8 path
+ls /Applications/ | grep -i netbeans # Should show NetBeans
+brew info glassfish                  # Should show GlassFish info
+
+After Installation — Setup in NetBeans
+Open NetBeans from Applications
+Configure JDK 8: Go to Tools → Java Platforms → Add Platform → navigate to JDK 8 path (shown by /usr/libexec/java_home -v 1.8)
+Configure GlassFish: Go to Services tab → Servers → right-click → Add Server → GlassFish → point to the GlassFish install path (typically /usr/local/opt/glassfish/libexec)
+Open both projects and set their platform to JDK 8
+Deploy service first, then run the client (as described in my previous message)
+
+
+Next Steps — Configure NetBeans
+Now open NetBeans and do these 3 things:
+
+1. Add JDK 8 as a Java Platform
+Tools → Java Platforms → Add Platform
+Navigate to: /Library/Java/JavaVirtualMachines/temurin-8.jdk/Contents/Home
+Name it "JDK 1.8"
+2. Add GlassFish 5 Server
+Go to Services tab (Window → Services)
+Right-click Servers → Add Server
+Select GlassFish Server
+Set installation location to: /Users/yugandhardorugade/glassfish5/glassfish5
+Set JDK to the JDK 1.8 you just added
+3. Open & Run Your Projects
+File → Open Project → select CalculatorWebService folder
+Right-click project → Properties → Libraries → set Java Platform to JDK 1.8
+Right-click project → Run (deploys the web service to GlassFish)
+Repeat for CalculatorWebServiceClient
+Visit http://localhost:8080/CalculatorWebServiceClient/ to test
+
+
+
+Step 1: Add GlassFish Server to NetBeans
+In NetBeans, go to the Services tab (if you don't see it: Window → Services)
+Expand the tree and find Servers
+Right-click "Servers" → Add Server...
+In the dialog:
+Select GlassFish Server
+Click Next
+For Installation Location, click Browse and navigate to:
+/Users/yugandhardorugade/glassfish5/glassfish5
+It should auto-detect the domain. Click Next
+Leave the domain as domain1, admin port 4848, no username/password needed
+Click Finish
+⚠️ If "GlassFish Server" doesn't appear in the server list, you may need to install the GlassFish plugin first: Tools → Plugins → Available Plugins → search "GlassFish" → Install
+
+Step 2: Set JDK 8 for GlassFish
+In the Services tab, expand Servers
+Right-click the newly added GlassFish Server → Properties
+Look for Java Platform and set it to JDK 1.8
+If JDK 1.8 isn't listed, go to Tools → Java Platforms → Add Platform and browse to:
+/Library/Java/JavaVirtualMachines/temurin-8.jdk/Contents/Home
+Step 3: Resolve the Missing Server in Your Project
+Go to the Projects tab
+Right-click on CalculatorWebService → Resolve Missing Server Problem
+Select the GlassFish Server you just added
+Click OK
+Repeat for CalculatorWebServiceClient
+Step 4: Run
+Right-click CalculatorWebService → Run (deploy the service first)
+Then right-click CalculatorWebServiceClient → Run
+That should fix the error! Let me know if you hit any issues at any of these steps.
+
+
+
+2. NETBEANS IDE
+NetBeans provides the necessary GUI tools to auto-generate Web Service and Client structures without manually writing complex XML configurations.
+
+Verify Installation:
+Open NetBeans. Go to "Tools" -> "Java Platforms". Ensure JDK 1.8 is listed and selected. Then go to "File" -> "New Project" and check if "Java Web" -> "Web Application" is available. If yes, it is configured for Enterprise Java.
+
+3. GLASSFISH SERVER
+GlassFish is an open-source application server that implements the Java EE specifications, providing the runtime environment to host and manage your SOAP web services.
+
+Verify Attachment to NetBeans:
+In NetBeans, open the "Services" tab (Window -> Services). Expand the "Servers" node. You should see "GlassFish Server" listed. Right-click and select "Start". If it starts without errors and the console shows it listening on port 8080, it is properly attached.
+
+
+================================================================================
+SECTION 2: ARCHITECTURE & PROJECT FLOW EXPLANATION
+================================================================================
+
+1. THE ECOSYSTEM
+The project relies on three main components working together:
+- NetBeans (IDE): Used to write the code and manage the project lifecycle (build, compile, deploy). It automates the generation of background configuration files.
+- GlassFish (Server): Acts as the "Service Registry" (hosting the WSDL) and the engine processing HTTP/SOAP requests. It listens on port 8080, receives SOAP requests from the client, passes them to your Java code, and returns the SOAP response.
+- Java Code: Contains the actual business logic (e.g., adding two numbers).
+
+2. LIBRARIES & PACKAGES
+You did not write a single line of raw XML to define the service, thanks to JAX-WS (Java API for XML Web Services).
+- javax.jws.WebService: This package contains the heavy lifting annotations.
+- The annotations instruct the GlassFish server at deployment time: "Take this normal Java class, generate a WSDL for it, and open an HTTP endpoint so network clients can call its methods."
+
+3. CODE FLOW
+- Step A (The Provider): In the server code, @WebService marks the 'Calculator' class as a web service. @WebMethod marks 'getNumber' as an exposed operation. When deployed, GlassFish reads these annotations and automatically generates the WSDL document outlining the inputs (num1, num2) and output (int).
+- Step B (The Requestor): The user enters numbers in 'index.html' and hits submit. This sends a standard HTTP GET request to the 'Calculator' Servlet.
+- Step C (The Interaction): The Servlet intercepts the request. Using the injected @WebServiceRef (which points to the WSDL URL), the Servlet acts as a SOAP Client. It prepares a SOAP XML request, sends it via HTTP POST to the Web Service.
+- Step D (The Response): The Web Service calculates the sum, packages it back into a SOAP XML response, and sends it to the Servlet. Finally, the Servlet extracts the result and prints it into the HTML response sent back to the browser.
+
+
+================================================================================
+SECTION 3: EXAMINER QUESTION BANK
+================================================================================
+
+--- EASY QUESTIONS (Basic Definitions) ---
+
+Q1: What is a Web Service?
+A: A collection of open protocols and standards for exchanging information between different systems or applications over a network.
+
+Q2: What does "Platform and Language Independent" mean in the context of SOAP?
+A: It means a web service written in Java on a Windows machine can be consumed by a client written in Python on a Linux machine, because they communicate using a standard XML format, not language-specific code.
+
+Q3: What are the two main types of Web Services?
+A: SOAP (Simple Object Access Protocol) and REST (Representational State Transfer).
+
+Q4: What is the primary format used by SOAP for messaging?
+A: Standard XML (Extensible Markup Language).
+
+Q5: In our project, what acts as the Service Provider?
+A: The Calculator.java class deployed on the GlassFish server.
+
+Q6: In our project, what acts as the Service Requestor?
+A: The Calculator Servlet running the client-side code.
+
+
+--- MEDIUM QUESTIONS (Architectural Flows) ---
+
+Q7: Explain the 3 major roles in Web Service Architecture.
+A: 1) Service Provider (creates/hosts the service), 2) Service Requestor (consumes the service), 3) Service Registry (a directory where requestors can find available services).
+
+Q8: What is WSDL and why is it important?
+A: Web Services Description Language. It is an XML document that acts as an interface. It tells the client exactly what methods are available, what parameters they require, and what they will return.
+
+Q9: What is UDDI?
+A: Universal Description, Discovery, and Integration. It is an XML-based framework functioning as a directory where WSDLs are published so clients can discover them.
+
+Q10: Describe the step-by-step operational behavior of a SOAP request.
+A: Client prepares a SOAP XML request -> Sends it via HTTP POST -> Web Service parses the XML -> Server executes the business logic -> Web service packages the result into a SOAP XML response -> Client receives and reads the response.
+
+Q11: What is the purpose of the @WebService annotation in your code?
+A: It tells the application server (GlassFish) to expose that specific Java class as a standard SOAP web service and to automatically generate the corresponding WSDL.
+
+Q12: Why do we need the @WebParam annotation?
+A: It explicitly defines the names of the parameters as they will appear in the generated WSDL and SOAP XML, ensuring the client knows exactly what to call the inputs.
+
+
+--- HOTS / TRICKY QUESTIONS (Higher Order Thinking Skills) ---
+
+Q13: If I write my SOAP web service in Java, can a Python client use this service? Why?
+A: Yes. SOAP uses standard XML over HTTP. The Python client simply sends an XML string via HTTP POST and receives an XML string back. The client does not know or care that the server is running Java.
+
+Q14: What happens if GlassFish is turned off but the client sends a request?
+A: The client will receive an HTTP connection error (like Connection Refused or 404 Not Found) because the server listening for the HTTP POST request is not running. The SOAP transaction cannot occur.
+
+Q15: Why is the actual SOAP message sent over HTTP POST and not HTTP GET?
+A: SOAP requests contain a structured XML body (the SOAP Envelope). HTTP GET does not have a request body (it sends data in the URL). HTTP POST is designed to carry payloads, making it suitable for transmitting the XML SOAP Envelope.
+
+Q16: Can a web service exist without a WSDL?
+A: Theoretically yes, but practically it would be extremely difficult to use. Without a WSDL, the client has no contract or interface definition, so they would have to guess the method names, endpoints, and XML structure required to communicate.
+
+Q17: In your client code, you use @WebServiceRef. What does this do behind the scenes?
+A: It performs Dependency Injection. It automatically parses the WSDL file at the provided location, generates the necessary network proxy classes at runtime, and connects the client to the remote service, hiding the complex XML parsing from the developer.

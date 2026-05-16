@@ -1,0 +1,275 @@
+PRACTICAL 5 : CLOCK SYNCHRONISATION
+
+THEORY ------------------------------
+Clock Synchronization
+Different systems have different times.
+Clock synchronization means:
+making all system clocks nearly same
+Example:
+PC1 → 10:00:05
+PC2 → 10:00:09
+PC3 → 10:00:02
+After synchronization:
+All become near same time
+
+
+Berkeley Algorithm
+One system acts as:
+Master Server
+Other systems act as:
+Clients / Slaves
+Flow:
+Server asks all clients for time
+Clients send current time
+Server calculates average difference
+Server sends corrected time to clients
+All clocks become synchronized
+
+
+Master Node
+Main controller system.
+Responsibilities:
+collects client times
+calculates average
+sends synchronized time
+In code:
+initiateClockServer()
+
+
+Slave Node / Client
+Client systems whose clocks are synchronized.
+In code:
+initiateSlaveClient()
+
+
+Time Difference
+Difference between:
+server time - client time
+Example:
+Server → 10:00:10
+Client → 10:00:05
+Difference = 5 seconds
+
+
+Socket Programming
+Used for communication between systems.
+Socket acts like communication endpoint.
+Example:
+socket.socket()
+
+
+Multi-threading
+Multiple tasks running simultaneously.
+In this practical:
+one thread receives time
+one thread sends time
+one thread synchronizes clocks
+Example:
+threading.Thread()
+
+
+Client-Server Architecture
+Client:
+sends request/data
+Server:
+processes and responds
+Here:
+clients send time
+server synchronizes time
+
+
+QUESTIONS -----------------------
+
+10 Theory Questions
+1. What is clock synchronization?
+Making all system clocks equal or nearly equal.
+
+2. What is Berkeley Algorithm?
+Clock synchronization algorithm using master-slave model.
+
+3. Who is master node?
+System that controls synchronization.
+
+4. Who are slave nodes?
+Systems whose clocks are adjusted.
+
+5. Why synchronization needed?
+To maintain consistency in distributed systems.
+
+6. What is time difference?
+Difference between server and client clocks.
+
+7. What is distributed system?
+Multiple systems working together.
+
+8. What is socket?
+Communication endpoint between systems.
+
+9. What is multithreading?
+Running multiple tasks simultaneously.
+
+10. What is client-server architecture?
+Client requests service, server provides service.
+
+10 Practical Viva Questions
+1. Why Berkeley Algorithm used?
+To synchronize clocks in distributed systems.
+
+2. Which node controls synchronization?
+Master node.
+
+3. Does Berkeley use UTC server?
+No.
+
+4. Why multiple threads used?
+To perform sending and receiving simultaneously.
+
+5. Why sockets used?
+For communication between systems.
+
+6. What happens if clocks differ?
+Inconsistency occurs.
+
+7. Which module handles threading?
+threading
+
+8. Which function gets current time?
+datetime.datetime.now()
+
+9. What does recv() do?
+Receives data from socket.
+
+10. What does send() do?
+Sends data through socket.
+
+10 Code Questions
+1. Why socket.socket() used?
+To create communication socket.
+
+2. Why bind() used?
+To attach server to port.
+
+3. Why listen() used?
+To wait for client connections.
+
+4. Why accept() used?
+To accept client connection.
+
+5. Why threading.Thread() used?
+To run tasks parallelly.
+
+6. Purpose of client_data dictionary?
+Stores client clock details.
+
+7. Why datetime.now() used?
+To get current system time.
+
+8. Why parser.parse() used
+Converts received string into datetime object.
+
+9. Why sleep(5) used?
+Creates synchronization interval.
+
+10. Which function calculates average difference?
+getAverageClockDiff()
+
+
+Extra questions
+1. What is clock synchronization in distributed systems?
+
+Clock synchronization means making the clocks of all systems in a distributed network nearly equal so all machines maintain consistent time.
+
+Example:
+
+Server → 10:00:10
+Client → 10:00:15
+
+After synchronization:
+Both become nearly same.
+
+2. Why is clock synchronization needed?
+Because different systems may have different times.
+Without synchronization:
+wrong event ordering
+inconsistent logs
+transaction issues
+coordination problems
+
+3. What is Berkeley Algorithm?
+Berkeley Algorithm is a clock synchronization algorithm where one master system collects time from all clients, calculates average time difference, and sends corrected synchronized time to all systems.
+
+4. What is the role of master server in Berkeley Algorithm?
+Master server:
+
+collects client times
+calculates average difference
+sends synchronized time
+It controls synchronization process.
+
+5. What are slave nodes?
+Slave nodes are client systems whose clocks are synchronized by the master server.
+
+6. Does Berkeley Algorithm use UTC time server?
+No.
+Unlike Cristian Algorithm, Berkeley internally calculates average time using participating systems.
+
+7. How does Berkeley Algorithm work?
+Flow
+Master asks all clients for time
+Clients send their time
+Master calculates average difference
+Master sends corrected time
+Clients update/display synchronized time
+
+8. Why is average time calculated?
+Average reduces total clock difference among all systems and provides balanced synchronization.
+
+9. What is clock drift?
+Clock drift means clocks running slightly faster or slower than actual time over time.
+
+10. What is physical clock?
+Physical clock refers to actual system/hardware time.
+Example:
+10:30:45 PM
+
+11. What is logical clock?
+Logical clock tracks order of events instead of actual time.
+Used for event sequencing in distributed systems.
+
+12. Difference between physical and logical clock?
+Physical Clock	Logical Clock
+Represents actual time	Represents event order
+Uses hours/min/sec	Uses counters/timestamps
+Hardware based	Event based
+
+13. Why multithreading used in this practical?
+To handle multiple clients simultaneously.
+Without threads:
+server handles one client at a time
+
+14. Why socket programming used?
+Sockets provide communication between client and server systems over network.
+
+15. What is a socket?
+Socket is a communication endpoint used for data transfer between systems.
+Example:
+Client <==== socket ====> Server
+
+16. What is the purpose of port number 8080?
+Port number identifies specific application/service running on server.
+Here
+8080 → clock synchronization server
+
+17. What happens if master server fails?
+Synchronization stops because Berkeley Algorithm depends on master node.
+
+18. Does this program change actual system clock?
+No.
+This program only simulates synchronization logic and displays synchronized time.
+Very important viva point.
+
+19. What is synchronization cycle?
+Periodic process where server repeatedly:
+collects time
+calculates average
+sends synchronized time

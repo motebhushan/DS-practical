@@ -1,0 +1,222 @@
+PRACTICAL 2
+
+THEORY ----------------------------
+
+RMI (Remote Method Invocation)
+RMI allows one Java program to call methods of another Java program running on another machine.
+Example:
+Client calls:
+serverIntf.addition(10,20)
+but method actually executes on server machine.
+
+Distributed System
+A distributed system is a collection of multiple computers working together like a single system.
+Example:
+Client + Server connected over network.
+
+
+Client-Server Architecture
+Client :
+Requests service.
+Server :
+Provides service.
+
+In your practical:
+Client sends numbers
+Server performs operations
+Server returns result
+
+
+Remote Interface
+Defines methods accessible remotely.
+Example:
+public int addition(int a,int b) throws RemoteException;
+It acts like contract between client and server.
+
+
+RemoteException
+Occurs during remote communication failure.
+All remote methods must throw it.
+Example:
+throws RemoteException
+
+
+UnicastRemoteObject
+Makes object remotely accessible.
+Without extending this:
+Server object cannot communicate remotely.
+Example:
+extends UnicastRemoteObject
+
+
+RMI Registry
+Acts like directory service.
+Server registers object:
+Naming.rebind("Server", serverimpl);
+Client searches object:
+Naming.lookup(url);
+
+
+Stub
+Proxy object present on client side.
+Client talks to stub, stub talks to actual server.
+
+
+Marshalling
+Converting object/data into stream before sending over network.
+
+
+Unmarshalling
+Converting received stream back into object/data.
+
+
+
+CODE FLOW----------------------
+Flow of Entire Program
+Step 1 — Start rmiregistry
+Creates registry service.
+Command:
+start rmiregistry
+
+Step 2 — Start Server
+Server creates object:
+ServerImpl serverimpl = new ServerImpl();
+Registers object:
+Naming.rebind("Server", serverimpl);
+Now server waits for client requests.
+
+Step 3 — Start Client
+Client connects:
+Naming.lookup(url);
+Gets remote object reference.
+
+Step 4 — User enters numbers
+int a = sc.nextInt();
+int b = sc.nextInt();
+
+Step 5 — Remote methods called
+serverIntf.addition(a,b);
+Request goes to server.
+Server executes method.
+Result returns to client.
+
+
+CODE EXECUTION -----------------------------------
+
+Step 1 Compile
+javac *.java
+
+Step 2 Start RMI Registry
+rmiregistry
+
+Step 3 Run Server
+java Server
+Output:
+server started!
+
+Step 4 Run Client
+java Client
+
+Step 5 Enter Input
+Example:
+Enter num1
+10
+Enter num2
+5
+
+Output:
+Add is 15
+sub is 5
+mul is 50
+div is 2
+square is 100
+square root is 2
+
+
+QUESTIONS --------------------------------------
+1. What is RMI?
+RMI allows one Java object to invoke methods of another Java object running remotely.
+
+2. What is distributed system?
+Multiple computers working together as single system.
+
+3. What is remote interface?
+Interface containing methods accessible remotely.
+
+4. Why RemoteException is used?
+To handle communication/network failures.
+
+5. What is stub?
+Client-side proxy object for remote object.
+
+6. What is skeleton?
+Server-side dispatcher that receives client requests.
+Client
+   |
+   v
+Stub  ----network----> Skeleton ---> Actual Remote Object
+   ^
+   |
+Result returned
+
+7. What is marshalling?
+Converting data/object into transferable form.
+
+8. What is unmarshalling?
+Converting received stream back into object.
+
+9. What is RMI registry?
+Naming service used to register and locate remote objects.
+
+10. Difference between local and remote method?
+Local method executes in same JVM.
+Remote method executes on another machine/JVM
+
+1. Why do we start rmiregistry first?
+Because server registers remote objects in registry.
+
+2. What happens if registry is not started?
+Client cannot locate remote object.
+
+3. Why UnicastRemoteObject is extended
+To make object remotely accessible.
+
+4. Why Naming.lookup() is used?
+To get remote object reference.
+
+5. Why Naming.rebind() is used?
+To register object in registry.
+
+6. Can RMI work without interface?
+No. Remote interface is mandatory.
+
+7. Which port does RMI registry use?
+Default port is 1099.
+
+8. What protocol does RMI use?
+JRMP (Java Remote Method Protocol).
+
+9. What is localhost?
+Refers to same machine.
+
+10. Why methods throw RemoteException?
+Remote communication may fail anytime.
+
+11. Explain complete flow of RMI practical.
+Start registry
+Start server
+Server registers object
+Client performs lookup
+Client invokes remote methods
+Server processes request
+Result returned to client
+
+12. Difference between Socket Programming and RMI
+| Socket               | RMI                   |
+| -------------------- | --------------------- |
+| Low-level            | High-level            |
+| Manual communication | Direct method calling |
+| Uses streams         | Uses remote objects   |
+| More coding          | Easier coding         |
+
+

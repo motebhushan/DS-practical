@@ -1,0 +1,281 @@
+PRACTICAL 5
+
+THEORY ----------------------------------------
+
+Mutual Exclusion
+Mutual exclusion means:
+only one process can access shared resource at a time
+Purpose:
+prevent:
+	race condition
+	data inconsistency
+
+
+Critical Section
+Part of program where shared resource accessed.
+Example:
+updating shared file/database
+Only one process allowed inside critical section.
+
+
+Token Ring Algorithm
+Processes arranged logically in ring form.
+A special permission called:
+	TOKEN
+moves around ring.
+Only process having token can:
+send data / enter critical section
+
+
+Token
+Special control message granting permission.
+Without token:
+node cannot access resource
+
+
+Logical Ring
+Processes connected in circular manner logically.
+Example:
+0 → 1 → 2 → 3 → 0
+
+
+Token Passing
+Token moves node-to-node sequentially.
+Example:
+0 → 1 → 2 → 3
+
+
+Race Condition
+Occurs when multiple processes access shared resource simultaneously causing incorrect result.
+
+
+Starvation
+Process waits indefinitely for resource access.
+Token Ring avoids starvation because token circulates fairly.
+
+
+Deadlock
+Processes wait forever for each other’s resources.
+
+Fairness
+Every node eventually gets token.
+Hence:
+fair access guaranteed
+
+
+CODE FLOW-----------------------------------
+
+Step 1 — User Enters Number of Nodes
+int n = sc.nextInt();
+Example:
+4 nodes
+
+Step 2 — Ring Formation Displayed
+0 1 2 3 0
+Shows circular structure.
+
+Step 3 — Initial Token Position
+int token = 0;
+Initially token at node 0.
+
+Step 4 — Sender and Receiver Input
+User enters:
+sender node
+receiver node
+data
+
+Step 5 — Validation
+Checks:
+sender and receiver inside valid range
+
+Step 6 — Token Passing
+for(i = token; i != sender; ...)
+Token moves until sender receives token.
+Example:
+0 → 1 → 2
+Now sender can transmit data.
+
+Step 7 — Data Passing
+for(i = sender; i != receiver; ...)
+Data forwarded node-by-node until receiver reached.
+
+Step 8 — Receiver Gets Data
+Program prints:
+Receiver received data
+
+Step 9 — Token Updated
+token = sender;
+Current sender now holds token.
+
+
+Important Practical Logic
+Why Token Needed?
+Without token:
+multiple nodes may access resource simultaneously
+leading to race condition.
+
+Why Ring Structure Used?
+Ensures orderly token circulation.
+
+Why Only One Token Used?
+Guarantees:
+only one active sender at a time
+
+
+QUESTIONS ------------------------
+10 Theory Questions
+1. What is mutual exclusion?
+Allowing only one process to access shared resource at a time.
+
+2. What is Token Ring Algorithm?
+Mutual exclusion algorithm using circulating token in ring structure.
+
+3. What is token?
+Permission message allowing process to access resource.
+
+4. Why token required?
+To avoid simultaneous access to resource.
+
+5. What is race condition?
+Incorrect behavior caused by concurrent access.
+
+6. What is starvation?
+Process waiting indefinitely for resource.
+
+7. Why Token Ring avoids starvation?
+Because token circulates fairly among all nodes.
+
+8. What is logical ring?
+Circular logical arrangement of processes.
+
+9. What is critical section?
+Code section accessing shared resource.
+
+10. What happens if token lost?
+Communication/access stops until token regenerated.
+
+10 Practical Viva Questions
+1. Why only one token maintained?
+To ensure only one active sender.
+
+2. Why token starts at node 0?
+Conventionally initialization begins from node 0.
+
+3. What happens if sender doesn’t have token?
+It must wait until token arrives.
+
+4. Why modulo operator used?
+To create circular ring traversal.
+
+5. Why validation checks used?
+To prevent invalid node selection.
+
+6. What is role of token variable?
+Tracks current token holder.
+
+7. Why token passed before data transmission?
+Permission required before accessing network/resource.
+
+8. What happens if node crashes holding token?
+Entire ring communication may stop.
+
+9. Is this physical ring network?
+No, logical ring simulation.
+
+10. Why Token Ring considered fair?
+Every node eventually receives token.
+
+10 Code Questions
+1. Why do-while loop used?
+To repeatedly allow transmissions.
+
+2. Why modulo operation used here?
+(i + 1) % n
+Maintains circular traversal.
+
+3. Why token initialized to 0?
+Initial token assigned to node 0.
+
+4. What does this loop do?
+for(i = token; i != sender; ...)
+Simulates token passing.
+
+5. What does this loop do?
+for(i = sender; i != receiver; ...)
+Simulates data forwarding.
+
+6. Why token updated after transmission?
+Current sender becomes new token holder.
+
+7. Why Scanner used?
+To take user input.
+
+8. Why sender/receiver validation important?
+Avoid invalid node access.
+
+9. What is purpose of choice variable?
+Controls repeated execution.
+
+10. Which statement creates ring behavior?
+(i + 1) % n
+
+
+Important Viva Questions
+1. Why only token holder allowed to send data?
+Because token acts as permission.
+Without token, multiple nodes may transmit simultaneously causing race condition.
+
+2. How does Token Ring achieve mutual exclusion?
+By maintaining only one token in the ring.
+Only node holding token can access critical section.
+
+3. Why token circulates in fixed order?
+To ensure fairness and prevent starvation.
+Example:
+0 → 1 → 2 → 3 → 0
+
+4. How does Token Ring prevent starvation?
+Because token eventually reaches every node in ring.
+No node waits forever.
+
+5. Why single token maintained in network?
+Multiple tokens may allow multiple simultaneous accesses, violating mutual exclusion.
+
+6. What happens if token is lost?
+No process can enter critical section until token regenerated.
+System communication may stop.
+
+7. What happens if process crashes while holding token?
+Token circulation stops and algorithm fails until recovery mechanism added.
+
+8. Why Token Ring considered fair algorithm?
+Every node gets equal opportunity to access resource.
+
+9. Is this code implementing actual network-based token ring?
+No.
+This is logical simulation of token passing using loops and variables.
+
+10. Difference between logical ring and physical ring?
+Logical Ring	Physical Ring
+Software-based order	Actual hardware ring
+Simulated traversal	Physical cable connection
+
+11. Why modulo operator used in token passing?
+(i + 1) % n
+Creates circular traversal.
+After last node:
+returns back to node 0
+
+12. What is critical section in Token Ring?
+Part where shared resource/data accessed.
+Only token holder can enter it.
+
+13. Why Token Ring better than centralized mutual exclusion?
+No single coordinator required.
+Token itself controls access.
+
+14. What is drawback of Token Ring algorithm?
+If token lost or node crashes, communication stops.
+
+15. Why sender waits for token before sending data?
+Because token grants permission for communication/resource access.

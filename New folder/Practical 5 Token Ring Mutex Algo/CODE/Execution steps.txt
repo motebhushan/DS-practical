@@ -1,0 +1,11 @@
+Required File
+	TokenRing.java
+
+Execution Steps :
+
+1. Compile
+	javac TokenRing.java
+
+
+2. Run
+	java TokenRing

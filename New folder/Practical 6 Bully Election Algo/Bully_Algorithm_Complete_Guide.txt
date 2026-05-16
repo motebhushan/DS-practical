@@ -1,0 +1,477 @@
+
+THE ALGORITHM & CODE EXPLANATION (SIMPLIFIED)
+
+
+--------------------------------------------------------------------------------
+  2.1  WHAT IS AN ELECTION ALGORITHM?
+--------------------------------------------------------------------------------
+
+  In a distributed system, multiple computers (called "nodes" or "processes")
+  work together. One of them is the "coordinator" (also called the "leader").
+  The coordinator is responsible for critical tasks like:
+
+      - Managing shared resources
+      - Making decisions for the group
+      - Handling synchronization
+
+  But what happens if the coordinator CRASHES or becomes unreachable?
+
+  The remaining processes must hold an "election" to pick a NEW coordinator.
+  An Election Algorithm is the set of rules that governs how this new
+  leader is chosen fairly and consistently.
+
+--------------------------------------------------------------------------------
+  2.2  THE BULLY ALGORITHM - THE CORE CONCEPT
+--------------------------------------------------------------------------------
+
+  Invented by: Hector Garcia-Molina (1982)
+
+  THE "BIGGEST GUY WINS" RULE:
+      The Bully Algorithm is beautifully simple. Every process in the
+      system has a unique priority number (or ID). When an election
+      happens, the process with the HIGHEST priority that is currently
+      ALIVE automatically becomes the new coordinator.
+
+      It is called the "Bully" Algorithm because the highest-priority
+      process essentially "bullies" all the lower-priority processes
+      into accepting it as the leader. There is no voting, no consensus
+      -- the biggest number wins, period.
+
+  KEY ASSUMPTIONS:
+      1. Every process knows the priority of every other process.
+      2. Every process knows which processes are currently alive or dead.
+      3. Communication is reliable (messages are guaranteed to be delivered
+         if the receiver is alive).
+      4. The system is synchronous (responses arrive within a known time).
+
+--------------------------------------------------------------------------------
+  2.3  THE ALGORITHM FLOW - STEP BY STEP
+--------------------------------------------------------------------------------
+
+  Here is how the Bully Algorithm works in plain English:
+
+  TRIGGER:
+      A process P detects that the current coordinator is not responding
+      (it has crashed). Process P initiates an election.
+
+  STEP 1 - SEND ELECTION MESSAGES:
+      Process P sends an "ELECTION" message to ALL processes that have
+      a HIGHER priority than itself.
+      (It does NOT bother sending to lower-priority processes.)
+
+  STEP 2 - WAIT FOR RESPONSES:
+      - If ANY higher-priority process responds with an "OK" / "ALIVE"
+        message, Process P knows someone stronger is alive.
+        Process P backs off and lets the higher process take over.
+      - If NO higher-priority process responds (they are all dead),
+        Process P declares itself the new coordinator.
+
+  STEP 3 - HIGHER PROCESS TAKES OVER:
+      The higher-priority process that responded now starts its OWN
+      election (repeating from Step 1), sending messages to processes
+      with even higher priorities.
+
+  STEP 4 - COORDINATOR ANNOUNCEMENT:
+      The process that wins (the one with no higher alive process)
+      sends a "COORDINATOR" message to ALL other processes, announcing:
+      "I am the new leader."
+
+  VISUAL FLOW:
+      P detects failure --> sends ELECTION to higher nodes
+          |
+          +--> Higher node alive? --> YES --> Higher node runs election
+          |                                   (recursive takeover)
+          |
+          +--> No response?      --> YES --> P becomes coordinator
+                                             P sends COORDINATOR msg to all
+
+  THREE MESSAGE TYPES:
+      1. ELECTION    - "I am starting an election."
+      2. OK / ALIVE  - "I am alive; I will take over the election."
+      3. COORDINATOR - "I am the new leader."
+
+--------------------------------------------------------------------------------
+  2.4  CODE EXPLANATION - LINE BY LINE
+--------------------------------------------------------------------------------
+
+  Let us now map the algorithm to the actual Java code.
+
+  --- GLOBAL VARIABLES ---
+
+      static int numberOfProcess;
+          Total number of processes in the system.
+
+      static int priorities[] = new int[100];
+          An array storing the priority of each process.
+          priorities[0] = priority of Process 1,
+          priorities[1] = priority of Process 2, and so on.
+
+      static int status[] = new int[100];
+          An array storing whether each process is alive or dead.
+          status[i] = 1 means Process (i+1) is ACTIVE (alive).
+          status[i] = 0 means Process (i+1) is DEAD (crashed).
+
+      static int cord;
+          Stores the ID of the final elected coordinator.
+
+  --- main() METHOD ---
+
+      1. Takes the number of processes as input.
+      2. For each process, asks the user to enter:
+         - Its status (1 = alive, 0 = dead).
+         - Its priority (a unique number).
+      3. Asks which process will START the election.
+         - If the chosen process is dead (status = 0), it rejects
+           the choice and asks again. A dead process cannot initiate
+           an election.
+      4. Calls electProcess(ele) to run the election.
+      5. Prints the final coordinator.
+
+  --- electProcess(int ele) METHOD - THE HEART OF THE ALGORITHM ---
+
+      This is the recursive method that simulates the election.
+
+      static void electProcess(int ele) {
+          ele = ele - 1;
+              // Convert from 1-based (human-friendly) to 0-based (array index).
+              // If Process 2 starts, ele becomes 1 (index in the array).
+
+          cord = ele + 1;
+              // Tentatively set the current process as the coordinator.
+              // This gets overwritten if a higher-priority process is found.
+
+          for (int i = 0; i < numberOfProcess; i++) {
+              if (priorities[ele] < priorities[i]) {
+                  // Found a process "i" with a HIGHER priority than "ele".
+                  // This simulates sending an ELECTION message.
+
+                  System.out.println("Election message is sent from Process "
+                      + (ele + 1) + " to Process " + (i + 1));
+
+                  if (status[i] == 1) {
+                      // Process "i" is ALIVE. It takes over the election.
+                      // This is the RECURSIVE call - the higher process
+                      // now runs its own election, just like in the real
+                      // algorithm where a responding process starts a
+                      // new election round.
+
+                      electProcess(i + 1);
+                  }
+                  // If status[i] == 0, the process is dead.
+                  // No response comes back. The election message is "lost".
+              }
+          }
+          // When the loop finishes without finding any higher alive process,
+          // "cord" retains the value of the current process.
+          // That process is the coordinator.
+      }
+
+  --- HOW RECURSION SIMULATES THE NETWORK ---
+
+      The recursion is the clever part. In a real distributed system:
+          - Process A sends a message to Process B (higher priority).
+          - Process B says "OK, I will take over."
+          - Process B starts a NEW election.
+
+      In this code:
+          - electProcess(A) sends a message (print statement).
+          - If B is alive, electProcess(B) is called recursively.
+          - B now checks for even higher processes.
+          - The last alive process with the highest priority becomes "cord".
+
+      Think of each recursive call as a new election round started by a
+      higher-priority process that just "woke up" and took over.
+
+  --- WHY "cord" HOLDS THE CORRECT ANSWER ---
+
+      Every time electProcess() is called, it sets:
+          cord = ele + 1
+      This means the LAST process to run electProcess() without finding
+      any higher alive process will have its value stick in "cord".
+      That is the winner -- the highest-priority alive process.
+
+--------------------------------------------------------------------------------
+  2.5  COMPLEXITY ANALYSIS (For exams)
+--------------------------------------------------------------------------------
+
+  BEST CASE:
+      The process with the SECOND-HIGHEST priority initiates the election.
+      It sends only 1 election message to the highest-priority process.
+      The highest process sends (N-1) COORDINATOR messages.
+      Total messages: N  (approximately)
+
+  WORST CASE:
+      The process with the LOWEST priority initiates the election.
+      It sends (N-1) election messages.
+      Each responding process starts its own election, sending messages
+      to even higher processes.
+      Total messages: O(N^2)
+
+      Specifically:
+      Election messages = (N-1) + (N-2) + ... + 1 = N(N-1)/2
+      OK messages       = (N-1) + (N-2) + ... + 1 = N(N-1)/2
+      Coordinator msgs  = (N-1)
+      Grand total worst case ~ N^2  messages
+
+  TIME COMPLEXITY:
+      Best case  : O(1) election rounds
+      Worst case : O(N) election rounds (cascading elections)
+
+
+
+================================================================================
+  SECTION 3 :  EXAMINER QUESTION BANK (20 Questions with Answers)
+================================================================================
+
+  Below are 20 targeted questions categorized by difficulty. Each question
+  is followed by a concise, accurate answer suitable for a viva/oral exam.
+
+================================================================================
+  CATEGORY A : EASY QUESTIONS (7 Questions)
+================================================================================
+
+  Q1. What is an election algorithm in distributed systems?
+  -------------------------------------------------------
+  A:  An election algorithm is a procedure used to select a unique process
+      as the coordinator (leader) among a group of distributed processes.
+      It is triggered when the current coordinator fails or becomes
+      unreachable.
+
+  Q2. Why is it called the "Bully" Algorithm?
+  -------------------------------------------------------
+  A:  Because the process with the highest priority (or ID) forces all
+      other processes to accept it as the coordinator. It "bullies" the
+      lower-priority processes into submission -- there is no democratic
+      vote or consensus.
+
+  Q3. Who invented the Bully Algorithm and when?
+  -------------------------------------------------------
+  A:  Hector Garcia-Molina proposed the Bully Algorithm in 1982.
+
+  Q4. What are the three types of messages used in the Bully Algorithm?
+  -------------------------------------------------------
+  A:  1. ELECTION message    - Sent to initiate or participate in an election.
+      2. OK (ALIVE) message  - Sent by a higher-priority process to acknowledge
+                               that it is alive and will take over.
+      3. COORDINATOR message - Sent by the winner to announce itself as the
+                               new coordinator to all processes.
+
+  Q5. What triggers an election in the Bully Algorithm?
+  -------------------------------------------------------
+  A:  An election is triggered when a process detects that the current
+      coordinator is no longer responding. This detection is usually done
+      through periodic heartbeat messages or timeouts on requests.
+
+  Q6. What happens if the coordinator crashes?
+  -------------------------------------------------------
+  A:  When the coordinator crashes, eventually one or more processes will
+      notice (via timeouts). The process that detects the failure initiates
+      an election. The alive process with the highest priority wins and
+      becomes the new coordinator.
+
+  Q7. In the code, what do the status[] and priorities[] arrays represent?
+  -------------------------------------------------------
+  A:  - status[i] represents whether process (i+1) is alive (1) or dead (0).
+        It simulates node availability in a network.
+      - priorities[i] represents the unique priority of process (i+1).
+        It simulates process IDs or weights used to determine the winner.
+
+
+================================================================================
+  CATEGORY B : MEDIUM QUESTIONS (7 Questions)
+================================================================================
+
+  Q8. Walk through the algorithm when the lowest-priority process starts
+      the election and all processes are alive.
+  -------------------------------------------------------
+  A:  - The lowest process (P1) sends ELECTION messages to P2, P3, ..., PN.
+      - P2 responds OK, starts its own election, sends to P3, P4, ..., PN.
+      - This cascades upward until the highest process (PN) receives an
+        ELECTION message.
+      - PN finds no one with higher priority. PN declares itself coordinator.
+      - PN sends COORDINATOR messages to all other processes.
+      - This is the WORST CASE scenario with O(N^2) total messages.
+
+  Q9. How many messages are exchanged in the best case?
+  -------------------------------------------------------
+  A:  In the best case, the process with the second-highest priority
+      initiates the election. It sends only ONE election message to the
+      highest-priority process. The highest process responds and then
+      sends (N-1) COORDINATOR messages. Total: approximately N messages.
+
+  Q10. How does a process know the coordinator has crashed?
+  -------------------------------------------------------
+  A:   Typically through one of these mechanisms:
+       - Heartbeat monitoring: The coordinator periodically sends "I am alive"
+         messages. If these stop arriving within a timeout, it is assumed dead.
+       - Request timeout: A process sends a request to the coordinator. If no
+         response is received within a set time, the coordinator is presumed
+         dead.
+       (Note: The given code does not implement failure detection; it uses
+       manual input to set process status.)
+
+  Q11. What happens if a previously crashed coordinator recovers (wakes up)?
+  -------------------------------------------------------
+  A:   When a previously crashed process with a high priority recovers, it
+       immediately starts a new election. Since it has a higher priority
+       than the current coordinator, it will "bully" the existing coordinator
+       and take over leadership. This is a key feature of the algorithm --
+       the highest-priority process ALWAYS wins, even if it was temporarily
+       down.
+
+  Q12. Explain the role of recursion in the electProcess() method.
+  -------------------------------------------------------
+  A:   The recursion simulates the cascading nature of the Bully Algorithm.
+       When process P sends an election message to a higher-priority process
+       Q that is alive, the code calls electProcess(Q). This represents Q
+       taking over the election and starting its own round. The recursion
+       continues upward until the highest alive process is reached, which
+       becomes the coordinator.
+
+  Q13. Does the Bully Algorithm guarantee that only ONE coordinator is
+       elected?
+  -------------------------------------------------------
+  A:   Yes, under its assumptions (reliable communication, synchronous
+       system). Since every process knows all other priorities and can
+       reliably communicate, the process with the globally highest priority
+       that is alive will always win. There is no ambiguity.
+
+  Q14. What is the difference between the Bully Algorithm and the
+       Ring Algorithm for election?
+  -------------------------------------------------------
+  A:   BULLY ALGORITHM:
+       - Any process can initiate. Messages go to higher-priority processes.
+       - The highest-priority alive process wins immediately.
+       - Message complexity: O(N^2) worst case.
+       - Faster but more message-heavy.
+
+       RING ALGORITHM:
+       - Processes are arranged in a logical ring.
+       - Election message is passed around the ring, collecting IDs.
+       - After a full traversal, the highest ID wins.
+       - Message complexity: O(N) always (one full ring traversal).
+       - Slower but uses fewer messages.
+
+
+================================================================================
+  CATEGORY C : HOTS / TRICKY QUESTIONS (6 Questions)
+================================================================================
+
+  Q15. Can a lower-priority process EVER become the coordinator in this code?
+  -------------------------------------------------------
+  A:   Yes, it CAN happen in this code -- but only if ALL higher-priority
+       processes are dead (status = 0). In that scenario, the initiating
+       process sends election messages to higher-priority processes, but
+       none of them respond (because they are dead), so the initiating
+       process wins by default. The Bully Algorithm guarantees the highest
+       ALIVE process wins, not necessarily the highest overall.
+
+  Q16. What happens in a "split-brain" or network partition scenario?
+       Does the Bully Algorithm handle it?
+  -------------------------------------------------------
+  A:   No, the Bully Algorithm does NOT handle network partitions. If the
+       network splits into two groups:
+       - Each partition may independently detect the coordinator as dead.
+       - Each partition runs its own election.
+       - Each partition elects its own coordinator.
+       - Result: TWO coordinators exist simultaneously (split-brain).
+       This is a serious problem. The Bully Algorithm assumes a fully
+       connected, reliable network. Handling partitions requires more
+       advanced algorithms like Paxos, Raft, or ZAB (used in ZooKeeper).
+
+  Q17. Why does the Bully Algorithm assume a synchronous system?
+  -------------------------------------------------------
+  A:   The algorithm relies on TIMEOUTS to detect failures. A process sends
+       a message and waits for a response. If the response does not arrive
+       within a fixed time, it assumes the other process is dead.
+
+       In an asynchronous system, there is no upper bound on message
+       delivery time. A slow process could be mistakenly declared dead,
+       leading to:
+       - Unnecessary elections (wasted resources).
+       - Multiple coordinators (if the "dead" process was actually alive).
+
+       The FLP Impossibility Result (1985) formally proves that consensus
+       (and hence leader election) is impossible to guarantee in a purely
+       asynchronous system with even one possible failure.
+
+  Q18. What is the main disadvantage of the Bully Algorithm?
+  -------------------------------------------------------
+  A:   The primary disadvantages are:
+       1. HIGH MESSAGE OVERHEAD: Worst case is O(N^2) messages, which is
+          expensive in large systems.
+       2. FREQUENT ELECTIONS: If the highest-priority process is unstable
+          (keeps crashing and recovering), it triggers repeated elections,
+          causing performance degradation ("election storms").
+       3. NO PARTITION TOLERANCE: It cannot handle network splits.
+       4. SYNCHRONOUS ASSUMPTION: Requires bounded message delivery times,
+          which is unrealistic in many real-world networks.
+
+  Q19. In this code, the ELECTION message is "sent" even to dead processes
+       (the print statement executes). Is this realistic? What would happen
+       in a real system?
+  -------------------------------------------------------
+  A:   No, this is a simplification in the code. The print statement
+       "Election message is sent from Process X to Process Y" executes
+       regardless of whether Y is alive or dead. However, the code does
+       check status[i] before making the recursive call (the actual
+       "response").
+
+       In a real distributed system:
+       - The message WOULD be sent over the network.
+       - The dead process simply would not respond.
+       - The sender would wait for a timeout and then conclude the process
+         is dead.
+       So the code correctly simulates the outcome (dead processes do not
+       participate in further elections), but it conflates sending a message
+       with receiving a response. A more accurate simulation would only
+       print the message if the receiver is alive, or print a separate
+       "No response from Process Y (timed out)" message.
+
+  Q20. Could you modify this algorithm to work in an asynchronous system?
+       What changes would be needed?
+  -------------------------------------------------------
+  A:   Pure leader election is impossible to guarantee in an asynchronous
+       system (FLP result). However, practical workarounds exist:
+
+       1. USE FAILURE DETECTORS: Implement an "eventually perfect" failure
+          detector that may make mistakes initially but eventually becomes
+          accurate. (Chandra-Toueg, 1996)
+       2. USE RANDOMIZATION: Introduce random delays/retries to break
+          symmetry and avoid infinite indecision.
+       3. USE LEASE-BASED LEADERSHIP: The coordinator holds a time-limited
+          "lease." If it does not renew the lease, a new election starts.
+          This is used in systems like Google Chubby and Apache ZooKeeper.
+       4. USE CONSENSUS PROTOCOLS: Replace the Bully Algorithm entirely
+          with Raft or Paxos, which are designed for partially synchronous
+          or asynchronous systems.
+
+
+================================================================================
+  QUICK REVISION CHEAT SHEET
+================================================================================
+
+  ALGORITHM NAME      : Bully Algorithm
+  PROPOSED BY         : Hector Garcia-Molina (1982)
+  CORE RULE           : Highest-priority alive process wins
+  MESSAGE TYPES       : ELECTION, OK/ALIVE, COORDINATOR
+  BEST CASE MESSAGES  : O(N)
+  WORST CASE MESSAGES : O(N^2)
+  ASSUMPTION          : Synchronous, reliable, fully connected network
+  WEAKNESS            : High message overhead, no partition tolerance
+  ALTERNATIVE         : Ring Election Algorithm
+  REAL-WORLD USE      : Basis for leader election in many distributed systems;
+                        modern systems prefer Raft/Paxos/ZAB.
+
+  KEY FORMULA FOR WORST CASE:
+      Election messages = N(N-1)/2
+      OK messages       = N(N-1)/2
+      Coordinator msgs  = N-1
+      Total            ~ N^2
+
+================================================================================
+  END OF DOCUMENT
+================================================================================
+  Prepared for: Distributed Systems Lab & Viva Preparation
+  Topic       : Election Algorithms - Bully Algorithm
+================================================================================
